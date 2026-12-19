@@ -611,6 +611,11 @@
                     <a href="{{ route('service.launch', 'exam') }}" target="_blank" class="menu-link px-5">Exam</a>
                 </div>
                 @endif
+                @if(Session::get('tryout-ukp'))
+                <div class="menu-item px-5">
+                    <a href="{{ route('service.launch', 'tryout-ukp') }}" target="_blank" class="menu-link px-5">UKP Routind Academy</a>
+                </div>
+                @endif
                 @if(Session::get('lms'))
                 <div class="menu-item px-5">
                     <a href="{{ route('service.launch', 'lms') }}" target="_blank" class="menu-link px-5">LMS</a>

@@ -106,6 +106,22 @@
             </div>
         </div>
         @endif
+        @if(Session::get('tryout-ukp'))
+        <div class="col-lg-3 col-6">
+            <!-- small box -->
+            <div class="small-box bg-info">
+                <div class="inner">
+                    <h3>UKP</h3>
+
+                    <p>Try Out UKP</p>
+                </div>
+                <div class="icon">
+                    <i class="ion ion-clipboard"></i>
+                </div>
+                <a href="{{ route('service.launch', 'tryout-ukp') }}" target="_blank" class="small-box-footer">Launch <i class="fas fa-arrow-circle-right"></i></a>
+            </div>
+        </div>
+        @endif
         @if(Session::get('lms'))
         <div class="col-lg-3 col-6">
             <!-- small box -->

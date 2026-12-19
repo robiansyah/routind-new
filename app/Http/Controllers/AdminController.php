@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Imports\PenggunaImport;
+use App\Services\TryoutUkpAccount;
 
 use LevelUp\Experience\Enums\AuditType;
 
@@ -101,7 +102,7 @@ class AdminController extends Controller
 //        ]);
     }
 
-    public function penggunaStore(Request $request){
+    public function penggunaStore(Request $request, TryoutUkpAccount $ukp){
         $this->validate($request,[
             'name' => 'required',
             'email' => 'required|unique:users,email,NULL,id,deleted_at,NULL',
@@ -144,6 +145,11 @@ class AdminController extends Controller
             return redirect()->back();
         }
 
+        if ($request->boolean('tryout_ukp') && ! $ukp->grant($user->email, $user->name, $user->mobile_phone, $user->password)) {
+            $request->session()->flash('alert-warning', 'Pengguna ditambahkan, tetapi akun UKP Routind Academy gagal dibuat. Coba simpan ulang dari Edit.');
+            return redirect()->back();
+        }
+
         $request->session()->flash('alert-info', 'Pengguna Berhasil Ditambahkan');
         return redirect()->back();
     }
@@ -159,16 +165,17 @@ class AdminController extends Controller
         return redirect()->back();
     }
 
-    public function penggunaEdit($id){
+    public function penggunaEdit($id, TryoutUkpAccount $ukp){
         $data = User::with('roles')->findOrFail($id);
         return response()->json([
             "status"=>"success",
             "code"=> 1,
             "data"=> $data,
+            "tryout_ukp"=> $ukp->exists($data->email),
         ]);
     }
 
-    public function penggunaUpdate(Request $request, $id)
+    public function penggunaUpdate(Request $request, $id, TryoutUkpAccount $ukp)
     {
         $this->validate($request,[
             'name' => 'required',
@@ -178,6 +185,7 @@ class AdminController extends Controller
         ]);
 
         $user = User::findOrFail($id);
+        $previousEmail = $user->email;
         $user->name = $request->name;
         $user->email = $request->email;
         $user->mobile_phone = $request->mobile_phone;
@@ -202,17 +210,28 @@ class AdminController extends Controller
                 ]);
         }
 
+        $synced = $request->boolean('tryout_ukp')
+            ? $ukp->grant($user->email, $user->name, $user->mobile_phone, $user->password, $previousEmail)
+            : $ukp->revoke($previousEmail);
+
+        if (! $synced) {
+            $request->session()->flash('alert-warning', 'Pengguna diubah, tetapi akun UKP Routind Academy gagal diperbarui. Coba simpan ulang.');
+            return redirect()->back();
+        }
+
         $request->session()->flash('alert-info', 'Pengguna Berhasil Diubah');
         return redirect()->back();
     }
 
-    public function penggunaDestroy(Request $request, $id){
+    public function penggunaDestroy(Request $request, $id, TryoutUkpAccount $ukp){
         DB::beginTransaction();
         try{
             RoleUser::where('user_id', $id)->delete();
             Profile::where('user_id', $id)->delete();
-            User::findOrFail($id)->delete();
+            $user = User::findOrFail($id);
+            $user->delete();
             DB::commit();
+            $ukp->revoke($user->email);
         }catch(\Exception $e){
             DB::rollback();
         }
@@ -241,13 +260,14 @@ class AdminController extends Controller
         return redirect()->back();
     }
 
-    public function penggunaPassword(Request $request, $id)
+    public function penggunaPassword(Request $request, $id, TryoutUkpAccount $ukp)
     {
         $user = User::findOrFail($id);
         // A random password, not the phone number: phone numbers are easy to find out.
         $password = Str::password(10, symbols: false);
         $user->password = Hash::make($password);
         $user->save();
+        $ukp->syncPassword($user->email, $user->password);
 
         $request->session()->flash('alert-info', 'Password '.$user->email.' berhasil direset. Password baru: '.$password.' (sampaikan ke pengguna, hanya ditampilkan sekali)');
         return redirect()->back();

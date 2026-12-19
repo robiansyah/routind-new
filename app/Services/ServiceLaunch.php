@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Single sign-on to the Routind satellite apps (Exam, Coretax, LMS).
+ * Single sign-on to the Routind satellite apps (Exam, Coretax, LMS, UKP Routind Academy).
  *
  * A token is minted only when the user clicks "Launch" and expires after a minute,
  * so a leaked link (logs, browser history, Referer) is useless almost immediately.
@@ -25,6 +25,7 @@ class ServiceLaunch
         'exam' => ['db' => 'second_db', 'url' => 'https://exam.routind.com/token-login'],
         'coretax' => ['db' => 'coretax_db', 'url' => 'https://tax.routind.com/token-login'],
         'lms' => ['db' => 'lms_db', 'url' => 'https://lms.routind.com/token-login'],
+        'tryout-ukp' => ['db' => 'tryout_db', 'url' => 'https://ukp.routind.com/token-login'],
     ];
 
     /**
@@ -49,6 +50,8 @@ class ServiceLaunch
             return DB::connection(self::SERVICES[$service]['db'])
                 ->table('users')
                 ->where('email', $user->email)
+                // UKP deactivates instead of deleting; a deactivated account cannot sign in there.
+                ->when($service === 'tryout-ukp', fn ($query) => $query->where('is_active', true))
                 ->exists();
         } catch (Throwable $e) {
             report($e);

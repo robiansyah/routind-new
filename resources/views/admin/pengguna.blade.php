@@ -103,6 +103,10 @@
                             @endforeach
                         </select>
                     </div>
+                    <div class="form-group form-check">
+                        <input type="checkbox" name="tryout_ukp" value="1" class="form-check-input" id="tryout_ukp_new">
+                        <label class="form-check-label" for="tryout_ukp_new">Akses UKP Routind Academy (tryout-ukp)</label>
+                    </div>
                 </div>
                 <div class="modal-footer justify-content-between">
                     <button type="button" class="btn btn-default" data-dismiss="modal">Tutup</button>
@@ -161,6 +165,10 @@
                                 <option value="{{ $item->code }}">{{ $item->name }}</option>
                             @endforeach
                         </select>
+                    </div>
+                    <div class="form-group form-check">
+                        <input type="checkbox" name="tryout_ukp" value="1" class="form-check-input" id="tryout_ukp">
+                        <label class="form-check-label" for="tryout_ukp">Akses UKP Routind Academy (tryout-ukp)</label>
                     </div>
                 </div>
                 <div class="modal-footer justify-content-between">
@@ -256,6 +264,7 @@ $(function () {
             $('#name').val(data.data.name);
             $('#email').val(data.data.email);
             $('#mobile_phone').val(data.data.mobile_phone);
+            $('#tryout_ukp').prop('checked', data.tryout_ukp === true);
         })
     });
 });

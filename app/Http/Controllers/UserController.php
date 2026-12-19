@@ -9,6 +9,7 @@ use App\Models\TaxDeposit;
 use App\Models\TaxType;
 use App\Models\Pay;
 use App\Models\User;
+use App\Services\TryoutUkpAccount;
 use App\Models\Profile;
 use App\Models\Discount;
 use App\Models\Purchase;
@@ -58,7 +59,7 @@ class UserController extends Controller
         return view('user.profile');
     }
 
-    public function profileUpdate(Request $request){
+    public function profileUpdate(Request $request, TryoutUkpAccount $ukp){
         $id = auth()->user()->id;
         $user = User::findOrFail($id);
         $profile = Profile::where('user_id', $id)->first();
@@ -86,6 +87,8 @@ class UserController extends Controller
                 ]);
         }
 
+        $ukp->syncProfile($user->email, $user->name, $user->mobile_phone);
+
         $request->session()->flash('alert-success', 'Data Utama berhasil diubah');
         return redirect()->back();
     }
@@ -95,7 +98,7 @@ class UserController extends Controller
         return view('user.change_password');
     }
 
-    public function updatePassword(Request $request)
+    public function updatePassword(Request $request, TryoutUkpAccount $ukp)
     {
         $this->validate($request,[
             'password_old' => 'required',
@@ -109,9 +112,13 @@ class UserController extends Controller
 
 
         #Update the new Password
+        $hash = Hash::make($request->password);
         User::whereId(auth()->user()->id)->update([
-            'password' => Hash::make($request->password)
+            'password' => $hash
         ]);
+
+        //update UKP Routind Academy db (does nothing when the user has no account there)
+        $ukp->syncPassword(auth()->user()->email, $hash);
 
         //update exam db
         DB::connection('second_db')
