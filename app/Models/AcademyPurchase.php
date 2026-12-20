@@ -29,6 +29,6 @@ class AcademyPurchase extends Model
 
     public function batch()
     {
-        return $this->belongsTo(AcademyBatch::class, 'batch_id');
+        return $this->belongsTo(AcademyBatch::class, 'batch_id')->withTrashed();
     }
 }

@@ -136,8 +136,12 @@ class BatchController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id)
     {
-        //
+        // Soft delete: purchases keep pointing at the batch, so invoices and history still render.
+        AcademyBatch::findOrFail($id)->delete();
+
+        $request->session()->flash('alert-success', 'Batch berhasil dihapus');
+        return redirect()->route('admin.batch.index');
     }
 }
