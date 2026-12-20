@@ -9,6 +9,7 @@ use App\Models\Referral;
 use App\Models\Partnership;
 use App\Models\ClassStudent;
 use App\Models\Kelas;
+use App\Services\TryoutUkpAccount;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;
@@ -19,6 +20,16 @@ use DB;
 
 class PenggunaImport implements ToCollection, WithHeadingRow
 {
+    /** Rows with UKP = ya whose UKP Routind Academy account was created or updated. */
+    public int $ukpGranted = 0;
+
+    /** Emails whose UKP account could not be written (UKP database unreachable, etc.). */
+    public array $ukpFailed = [];
+
+    public function __construct(private TryoutUkpAccount $ukp)
+    {
+    }
+
     /**
      * @param array $row
      *
@@ -31,6 +42,9 @@ class PenggunaImport implements ToCollection, WithHeadingRow
             '*.email' => 'required|email',
             '*.no_hp' => 'required',
             '*.jenis_pengguna' => 'required|integer|between:2,4',
+            '*.ukp' => ['nullable', 'regex:/^\s*(ya|iya|y|1|tidak|n|0)\s*$/i'],
+        ], [
+            '*.ukp.regex' => 'Kolom UKP hanya boleh berisi "ya" atau "tidak" (atau dikosongkan).',
         ])->validate();
 
         foreach ($rows as $row)
@@ -230,6 +244,21 @@ class PenggunaImport implements ToCollection, WithHeadingRow
                 }
 
             }
+
+            // UKP = ya: create (or reactivate) the UKP Routind Academy account with the same password.
+            // "tidak" or empty leaves any existing UKP account untouched.
+            if (self::wantsUkp($row['ukp'] ?? null)) {
+                if ($this->ukp->grant($user->email, $user->name, $user->mobile_phone, $user->password)) {
+                    $this->ukpGranted++;
+                } else {
+                    $this->ukpFailed[] = $user->email;
+                }
+            }
         }
+    }
+
+    private static function wantsUkp(mixed $value): bool
+    {
+        return in_array(mb_strtolower(trim((string) $value)), ['ya', 'iya', 'y', '1'], true);
     }
 }

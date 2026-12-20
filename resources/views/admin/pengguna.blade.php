@@ -196,6 +196,8 @@
                 <div class="modal-body">
                     <code>Download Format Impor Pengguna <a href="{{ url('import/pengguna-kelas.xlsx') }}">Disini</a></code>
                     <br>
+                    <small class="text-muted">Kolom <b>UKP</b>: isi <b>ya</b> untuk langsung membuatkan akun UKP Routind Academy (password sama dengan No HP), <b>tidak</b> atau kosong jika tidak perlu.</small>
+                    <br>
                     <div class="form-group">
                         <label>File</label>
                         <input type="file" name="file" class="form-control" placeholder="File" required>

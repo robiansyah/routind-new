@@ -160,8 +160,17 @@ class AdminController extends Controller
             'file'  => 'required|mimes:xls,xlsx'
         ]);
 
-        Excel::import(new PenggunaImport(), $request->file('file')->store('temp'));
-        $request->session()->flash('alert-info', 'Pengguna berhasil diimpor');
+        $import = app(PenggunaImport::class);
+        Excel::import($import, $request->file('file')->store('temp'));
+
+        if ($import->ukpFailed !== []) {
+            $request->session()->flash('alert-warning', 'Pengguna berhasil diimpor, tetapi akun UKP Routind Academy gagal dibuat untuk: '
+                .implode(', ', $import->ukpFailed).'. Aktifkan ulang dari Edit pengguna.');
+            return redirect()->back();
+        }
+
+        $request->session()->flash('alert-info', 'Pengguna berhasil diimpor'
+            .($import->ukpGranted > 0 ? " ({$import->ukpGranted} akun UKP Routind Academy dibuat/diperbarui)" : ''));
         return redirect()->back();
     }
 
