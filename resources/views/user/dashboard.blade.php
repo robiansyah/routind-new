@@ -19,22 +19,6 @@
         </div>
     </div>
     <div class="row g-5 g-xl-8 px-10">
-        <div class="col-xl-4">
-            <div class="card h-175px bgi-no-repeat bgi-size-contain card-xl-stretch mb-5 mb-xl-8" style="background-color: #78829d; background-position: right; background-image:url('/disc/assets/media/svg/misc/yellow-inn.png')">
-                <!--begin::Body-->
-                <div class="card-body d-flex flex-column justify-content-between">
-                    <!--begin::Title-->
-                    <h2 class="text-white fw-bold fs-1">Classic<br>Simulator</h2>
-                    <!--end::Title-->
-                    <!--begin::Action-->
-                    <div class="m-0">
-                        <a href="{{ route('pelajar.index') }}" target="_blank" class="btn btn-danger fw-semibold px-6 py-3">Launch</a>
-                    </div>
-                    <!--begin::Action-->
-                </div>
-                <!--end::Body-->
-            </div>
-        </div>
         @if(Session::get('coretax') && auth()->user()->paket!=null && auth()->user()->end_date >= date('Y-m-d'))
         <div class="col-xl-4">
             <div class="card h-175px bgi-no-repeat bgi-size-contain card-xl-stretch mb-5 mb-xl-8" style="background-color: #0393a8; background-position: right; background-image:url('/disc/assets/media/svg/misc/putih-inn.png')">
